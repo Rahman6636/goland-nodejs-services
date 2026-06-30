@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+// Package name used by gRPC clients and servers.
+package auth.v1;
+
+// Go package path for generated protobuf files.
+option go_package = "auth-service/gen/authpb;authpb";
+
+// AuthService is implemented by the Go auth-service.
+service AuthService {
+  // ValidateAccessToken checks JWT access token and returns user identity.
+  rpc ValidateAccessToken(ValidateAccessTokenRequest) returns (ValidateAccessTokenResponse);
+}
+
+// Request from user-service to auth-service.
+message ValidateAccessTokenRequest {
+  string access_token = 1;
+}
+
+// Response contains validation result and user data from token claims.
+message ValidateAccessTokenResponse {
+  bool valid = 1;
+  string user_id = 2;
+  string role = 3;
+  string error = 4;
+}

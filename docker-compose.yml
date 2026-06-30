@@ -1,0 +1,58 @@
+services:
+  # Redis stores refresh-token sessions.
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  # Node.js service exposes the external HTTP API and browser UI.
+  user-service:
+
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+      - redis
+      - auth-service
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://app:app@postgres:5432/user_service
+      JWT_SECRET: dev-secret
+      ACCESS_TOKEN_TTL: 5m
+      REDIS_URL: redis://redis:6379
+      REFRESH_TOKEN_TTL: 24h
+      REFRESH_TOKEN_TTL_SECONDS: 86400
+      AUTH_SERVICE_GRPC_ADDR: auth-service:50051
+
+
+  # Go service validates access JWT tokens over gRPC.
+  auth-service:
+    build:
+      context: ./auth-service
+    ports:
+      - "8081:8080"
+      - "50051:50051"
+    environment:
+      PORT: 8080
+      GRPC_PORT: 50051
+      JWT_SECRET: dev-secret
+
+  # PostgreSQL stores users and password hashes.
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: user_service
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d
+
+# Named volume keeps PostgreSQL data between container restarts.
+volumes:
+  postgres_data:

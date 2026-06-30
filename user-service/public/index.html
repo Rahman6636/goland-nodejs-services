@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Service</title>
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/app.js"></script>
+</head>
+<body>
+<main class="page">
+    <section class="panel">
+        <h1>User Service</h1>
+
+        <!-- UI blocks call the same HTTP API that can be tested from Postman. -->
+        <div class="grid">
+            <!-- Registration creates a user in PostgreSQL. -->
+            <form id="registerForm" class="card">
+                <h2>Регистрация</h2>
+                <input name="name" placeholder="Имя" required>
+                <input name="email" type="email" placeholder="Email" required>
+                <input name="password" type="password" placeholder="Пароль" required>
+                <button type="submit">Зарегистрироваться</button>
+            </form>
+
+            <!-- Login returns accessToken and refreshToken. -->
+            <form id="loginForm" class="card">
+                <h2>Вход</h2>
+                <input name="email" type="email" placeholder="Email" required>
+                <input name="password" type="password" placeholder="Пароль" required>
+                <button type="submit">Войти</button>
+            </form>
+
+            <!-- Profile uses the saved access token from localStorage. -->
+            <section class="card">
+                <h2>Профиль</h2>
+                <button id="profileButton" type="button">Показать профиль</button>
+                <button id="logoutButton" class="secondary" type="button">Выйти</button>
+            </section>
+
+            <!-- Password change requires both accessToken and refreshToken. -->
+            <form id="passwordForm" class="card">
+                <h2>Смена пароля</h2>
+                <input name="oldPassword" type="password" placeholder="Старый пароль" required>
+                <input name="newPassword" type="password" placeholder="Новый пароль" required>
+                <button type="submit">Изменить пароль</button>
+            </form>
+        </div>
+
+        <!-- Server responses are printed here for learning and debugging. -->
+        <pre id="output">Ответ сервера появится здесь</pre>
+    </section>
+</main>
+</body>
+</html>
